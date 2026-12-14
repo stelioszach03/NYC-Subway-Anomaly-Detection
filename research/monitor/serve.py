@@ -47,7 +47,7 @@ def load_model(folder):
     return model, params
 
 
-def snapshot(source, ts):
+def snapshot(source, ts, routes=("1", "4", "7", "L")):
     row = source.execute("SELECT metadata_json FROM windows WHERE window_end=?", (int(ts),)).fetchone()
     if not row:
         return {}
@@ -68,7 +68,7 @@ def snapshot(source, ts):
     ):
         return {}
     out = {}
-    for r in ("1", "4", "7", "L"):
+    for r in routes:
         for suffix in ("N", "S"):
             result = source.execute(
                 "SELECT payload_gzip FROM series WHERE route_id=? AND direction=? AND window_end=?",
@@ -83,7 +83,7 @@ def snapshot(source, ts):
     return out
 
 
-def ledger(db):
+def ledger(db, version=MODEL_ID):
     pages = 64 * 1024**2 // db.execute("PRAGMA page_size").fetchone()[0]
     db.execute(f"PRAGMA max_page_count={pages}")
     db.executescript("""
@@ -96,47 +96,47 @@ def ledger(db):
       graph_abs REAL, persistence_abs REAL, in_band INTEGER, first_issued INTEGER, latest INTEGER,PRIMARY KEY(version,horizon));
     """)
     for h in (15, 30):
-        db.execute("INSERT OR IGNORE INTO totals VALUES(?,?,0,0,0,0,0,0,NULL,NULL)", (MODEL_ID, h))
+        db.execute("INSERT OR IGNORE INTO totals VALUES(?,?,0,0,0,0,0,0,NULL,NULL)", (version, h))
 
 
-def settle(db, source, now):
+def settle(db, source, now, version=MODEL_ID, routes=("1", "4", "7", "L"), retain=2 * 86400):
     # Age out absent targets after a one-hour grace period. They never count as zero error.
     seen = {}
     q = db.execute(
         "SELECT origin,horizon,node,value,current,low,high FROM issues WHERE version=? AND settled IS NULL AND origin+horizon*60<=?",
-        (MODEL_ID, now),
+        (version, now),
     ).fetchall()
     for origin, h, key, y, x, lo, hi in q:
         target = origin + 60 * h
         if target not in seen:
-            seen[target] = snapshot(source, target)
+            seen[target] = snapshot(source, target, routes)
         truth = seen[target].get(key)
         if truth is None and now - target < 3600:
             continue
         db.execute(
             "UPDATE issues SET settled=?,actual=? WHERE version=? AND origin=? AND horizon=? AND node=?",
-            (now, truth, MODEL_ID, origin, h, key),
+            (now, truth, version, origin, h, key),
         )
         if truth is None:
-            db.execute("UPDATE totals SET missing=missing+1 WHERE version=? AND horizon=?", (MODEL_ID, h))
+            db.execute("UPDATE totals SET missing=missing+1 WHERE version=? AND horizon=?", (version, h))
         else:
             db.execute(
                 "UPDATE totals SET scored=scored+1,graph_abs=graph_abs+?,persistence_abs=persistence_abs+?,in_band=in_band+? WHERE version=? AND horizon=?",
-                (abs(truth - y), abs(truth - x), int(lo <= truth <= hi), MODEL_ID, h),
+                (abs(truth - y), abs(truth - x), int(lo <= truth <= hi), version, h),
             )
-    db.execute("DELETE FROM issues WHERE settled IS NOT NULL AND origin<?", (now - 2 * 86400,))
+    db.execute("DELETE FROM issues WHERE settled IS NOT NULL AND origin<?", (now - retain,))
 
 
-def issue(db, model, result, origin, now):
+def issue(db, model, result, origin, now, version=MODEL_ID):
     if not 0 <= now - origin < MAX_AGE:
         raise ValueError("Stale or future origin")
     for j, h in enumerate(model.horizons):
-        last = db.execute("SELECT latest FROM totals WHERE version=? AND horizon=?", (MODEL_ID, h)).fetchone()[0]
+        last = db.execute("SELECT latest FROM totals WHERE version=? AND horizon=?", (version, h)).fetchone()[0]
         if last is not None and origin <= last:
             continue
         values = [
             (
-                MODEL_ID,
+                version,
                 origin,
                 h,
                 str(model.node_id[i]),
@@ -152,15 +152,15 @@ def issue(db, model, result, origin, now):
             db.executemany("INSERT INTO issues VALUES (?,?,?,?,?,?,?,?,?,NULL,NULL)", values)
             db.execute(
                 "UPDATE totals SET made=made+?, first_issued=coalesce(first_issued,?),latest=? WHERE version=? AND horizon=?",
-                (len(values), now, origin, MODEL_ID, h),
+                (len(values), now, origin, version, h),
             )
 
 
-def report(db):
+def report(db, version=MODEL_ID):
     totals = {}
     for h, m, n, miss, err, ref, inside, start in db.execute(
         "SELECT horizon,made,scored,missing,graph_abs,persistence_abs,in_band,first_issued FROM totals WHERE version=?",
-        (MODEL_ID,),
+        (version,),
     ):
         totals[str(h)] = dict(
             made=m,
@@ -228,8 +228,19 @@ def run(db_path, source_path, model_path, output):
         with db:
             with _features(source_path) as source:
                 public = process(source, db, model, params)
+                calendar = model_path.parent.parent / "network-study" / "clock.npz"
+                if calendar.is_file():
+                    try:
+                        from research.network.live import supplement
+
+                        public["network"] = supplement(
+                            source, calendar, db_path.with_name("network.sqlite3"), public["origin_ts"]
+                        )
+                    except Exception as exc:
+                        # The optional extension cannot interrupt the existing four-line report.
+                        print("Withheld additional lines:", type(exc).__name__)
                 payload = json.dumps(public, allow_nan=False, separators=(",", ":")).encode()
-                if len(payload) > 128 * 1024:
+                if len(payload) > 384 * 1024:
                     raise ValueError("Report too large")
     tmp = output.with_suffix(".tmp")
     tmp.write_bytes(payload)

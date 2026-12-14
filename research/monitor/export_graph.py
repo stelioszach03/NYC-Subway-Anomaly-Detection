@@ -54,7 +54,7 @@ def edges(base):
     return dict(sources=validated, observed=[[r, a, b, n] for (r, a, b), n in sorted(counts.items())])
 
 
-def export(db_file, output):
+def export(db_file, output, routes=LINES):
     uri = db_file.resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True, timeout=4)) as db:
         db.execute("PRAGMA query_only=ON")
@@ -78,7 +78,7 @@ def export(db_file, output):
                     ):
                         valid.add(ts)
                 output.write((json.dumps(["fresh", sorted(valid)]) + "\n").encode())
-                for route in LINES:
+                for route in routes:
                     for suffix in ("N", "S"):
                         for ts, raw in db.execute(
                             "SELECT window_end,payload_gzip FROM series WHERE route_id=? AND direction=? AND window_end>=? AND window_end<? ORDER BY window_end",

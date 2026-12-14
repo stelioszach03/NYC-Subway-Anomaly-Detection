@@ -10,6 +10,12 @@ At **Fulton St, line 4, December 12 at 8 AM** the gap in the feed was 8m 56s. Th
 
 [View the project on the portfolio](https://stelioszach.com/projects/#mta-scan)
 
+## Extended network and vehicle checks
+
+The [additional-line study](artifacts/network-study/) covers 908 more route-platform pairs on 19 lines. Including the original four-line study, this brings the supported set to **1,122 route-platform pairs on 23 lines**. A platform needs a current reading to receive a forecast. The extension selects among a clock median, persistence and a blend. Live results use a separate versioned ledger so the four-line graph comparison stays intact.
+
+In a separate [vehicle report check](artifacts/network-study/stop-reports.json), 131,542 of 187,536 first estimates for pairs of trips could be matched to later STOPPED_AT messages. The median absolute difference was 41 seconds. These messages report a vehicle standing at a stop. Dwell and reporting delays limit their precision.
+
 ## Which forecasts held up?
 
 We compared ten methods across **214 directional platforms on lines 1, 4, 7 and L**. The 70-day archive has 42 days for training, seven for validation, seven for calibration and 14 for testing. Validation selected a compact adaptive Graph WaveNet for both horizons. All methods used the same observable pairs.

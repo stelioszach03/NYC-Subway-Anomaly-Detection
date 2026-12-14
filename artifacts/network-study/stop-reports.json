@@ -1,0 +1,58 @@
+{
+  "start": 1796774400,
+  "stop": 1797120000,
+  "fresh_polls": 13194,
+  "unique_reports": 185528,
+  "groups": {
+    "1": {
+      "candidate_pairs": 63521,
+      "matched": 38975,
+      "missing_report": 24267,
+      "already_reported": 170,
+      "order_or_horizon": 109,
+      "mae": 57.26,
+      "median_ae": 34,
+      "bias": -12.68
+    },
+    "4": {
+      "candidate_pairs": 39082,
+      "matched": 29095,
+      "already_reported": 277,
+      "missing_report": 9438,
+      "order_or_horizon": 272,
+      "mae": 94.39,
+      "median_ae": 58,
+      "bias": -13.67
+    },
+    "7": {
+      "candidate_pairs": 42479,
+      "matched": 31337,
+      "already_reported": 1313,
+      "missing_report": 9382,
+      "order_or_horizon": 447,
+      "mae": 67.38,
+      "median_ae": 45,
+      "bias": -11.81
+    },
+    "L": {
+      "candidate_pairs": 42454,
+      "missing_report": 9813,
+      "matched": 32135,
+      "already_reported": 327,
+      "order_or_horizon": 179,
+      "mae": 61.28,
+      "median_ae": 36,
+      "bias": -14.54
+    },
+    "all": {
+      "candidate_pairs": 187536,
+      "matched": 131542,
+      "missing_report": 52900,
+      "already_reported": 2087,
+      "order_or_horizon": 1007,
+      "mae": 68.87,
+      "median_ae": 41.0,
+      "bias": -13.15
+    }
+  }
+}
