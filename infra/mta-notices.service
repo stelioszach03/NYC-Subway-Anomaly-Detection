@@ -1,0 +1,27 @@
+[Unit]
+Description=Record first observable MTA service messages and coverage
+After=mta-service-alerts.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+User=mta-service-alerts
+StateDirectory=mta-service-alerts mta-notices
+StateDirectoryMode=0700
+WorkingDirectory=/srv/mta-history
+ExecStart=/srv/mta-history/.venv/bin/python -B -m worker.alert_ledger --source /var/lib/mta-service-alerts/alerts.sqlite3 --state /var/lib/mta-notices
+UMask=0077
+Nice=15
+CPUQuota=40%
+MemoryMax=192M
+TimeoutStartSec=255
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX

@@ -1,0 +1,10 @@
+[Unit]
+Description=Archive compact MTA notice coverage after each five-minute window
+
+[Timer]
+OnCalendar=*-*-* *:02/5:15 UTC
+AccuracySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

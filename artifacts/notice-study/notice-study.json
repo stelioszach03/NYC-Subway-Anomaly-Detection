@@ -1,0 +1,35 @@
+{
+  "protocol": "mta-notice-rank-v1",
+  "history": {
+    "end_ts": 1797208200,
+    "excluded": {
+      "receipt_gaps": 70
+    },
+    "frequency": {
+      "false_picks_per_observed_line_day": 5.356223175965665,
+      "matched": 15,
+      "median_lead_min": 12.35,
+      "picks": 93,
+      "precision": 0.16129032258064516,
+      "recall": 0.17647058823529413
+    },
+    "line_windows": 699,
+    "model": {
+      "false_picks_per_observed_line_day": 5.150214592274678,
+      "matched": 18,
+      "median_lead_min": 11.016666666666666,
+      "picks": 93,
+      "precision": 0.1935483870967742,
+      "recall": 0.21176470588235294
+    },
+    "positive_line_windows": 85,
+    "slots": 31,
+    "split_ts": 1797026400,
+    "start_ts": 1796605200,
+    "test_slots": 101,
+    "training_slots": 117,
+    "unmatched_line_windows": 0
+  },
+  "model_sha256": "a1c6aa5cb1b507c9a601c502269bed2a0475fb22554c66c7f57765593f92ca32",
+  "frozen_ts": 1797209110
+}

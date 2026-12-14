@@ -1,12 +1,16 @@
 # MTA-Scan
 
-**[Live demo — Explore the subway monitor](https://stelioszach.com/demos/mta-scan/)** · [Deployed adapter and UI source](https://github.com/stelioszach03/stelioszach-portfolio/tree/main/demo-services/mta-scan)
+**[Live NYC subway monitor](https://stelioszach.com/demos/mta-scan/)** · [Deployed adapter and UI source](https://github.com/stelioszach03/stelioszach-portfolio/tree/main/demo-services/mta-scan)
 
-The live portfolio workspace uses a separately maintained CPU adapter for public MTA feed observations and a clearly separated frozen replay. This repository contains the broader experimental stack and replay tooling, not the exact deployed service. Neither the live scores nor the small constructed replay establish validated transit-incident detection.
+Start with **Explore a stop** to compare a predicted gap with its station baseline. Open the line's forecasts or [compare six forecasting methods](https://stelioszach.com/demos/mta-scan/#results). The map uses eight GTFS-Realtime feeds.
 
-A streaming-data prototype for NYC Subway headway anomaly detection. It includes GTFS-Realtime collection, online feature/model updates, a FastAPI service, a dashboard and a small offline replay evaluation.
+## Results you can inspect
 
-**Status:** deployed engineering prototype. Live collection, an interactive map and gated 15/30-minute proxy forecasts are operating. This does not establish a production SLA or validated transit incident detection.
+- **Gap forecasts.** At 30 minutes, a fixed equal blend of the current and prior-day gap reduced mean absolute error from 169.47 to 153.08 seconds on 269,919 paired forecasts across four past tests. At 15 minutes it improved three of four periods. The blend is being evaluated alongside production on new observations. [Study, code and data](artifacts/gap-comparison/README.md) · [Results by line, date and hour](artifacts/gap-comparison/gaps-breakdown.csv)
+- **Official service notices.** A model ranked three lines per half hour. In the historical holdout, 18 of 93 picks matched a new message, compared with 15 of 93 for the historical-rate ranking. Only 31 of 101 intervals met the coverage requirement. [Protocol, limitations and prospective scoring](docs/NOTICE_STUDY.md)
+- **Scope.** The forecasts target the spacing of future feed estimates. Notices measure the first observed publication of a message. Neither establishes actual passenger waits or verified incident onset.
+
+This repository contains the collection, modeling, retrospective evaluation and replay code. The separately maintained [portfolio adapter and UI](https://github.com/stelioszach03/stelioszach-portfolio/tree/main/demo-services/mta-scan) serve the public workspace.
 
 ## Architecture
 
@@ -20,11 +24,7 @@ verified hashes/counts and independent 90-day/10-GiB retention. This is
 collection infrastructure with verified retained history, not an incident-label
 source. Forecasting evidence is reported separately below.
 
-The latest [dated public coverage audit](docs/COLLECTION_COVERAGE.md), on
-November 7, 2026, records 44 verified daily exports, a rolling 28-day
-evaluation and 8,060 retained five-minute windows. Complete/fresh coverage is
-99.44%; all export hashes and row counts match. It includes held-out baseline
-comparisons; model superiority is not established. Earlier collection snapshots are preserved in the same document.
+The [December 13 audit](artifacts/collection/audit-2026-12-13.json) verified all 74 retained daily exports by digest, byte size and row count. The ingestion ledger contained 80 days at that point. [Earlier coverage audits](docs/COLLECTION_COVERAGE.md) are preserved.
 
 ## Official service-alert context
 

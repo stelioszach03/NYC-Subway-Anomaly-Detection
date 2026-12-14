@@ -1,0 +1,10 @@
+[Unit]
+Description=Check maturing MTA outcomes every five minutes
+
+[Timer]
+OnCalendar=*-*-* *:03/5:25 UTC
+AccuracySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

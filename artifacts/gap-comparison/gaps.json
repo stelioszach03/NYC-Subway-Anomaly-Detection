@@ -1,0 +1,256 @@
+{
+  "schema": "mta-arrival-gaps-v1",
+  "evaluator_sha256": "a91dfdebeeb6f3518d0e68b991954ca5e886c2d79cf5a6342e1c60d0de1ff2b7",
+  "feature_deriver_sha256": "c9987de860d2d92160df2890711cc4761fdbdf0231df745fd19b377baf34e926",
+  "window_fingerprint_sha256": "33b5316af94ae73cdfe500069bfbfde6457921d6a4b55df84b75db310435b584",
+  "cutoff_utc": "2026-12-14T00:05:00+00:00",
+  "checked_fresh_input_receipts": 112624,
+  "horizons_minutes": {
+    "15": {
+      "n": 270899,
+      "expected": 292110,
+      "coverage_fraction": 0.92738694,
+      "fallbacks": 2637,
+      "omitted_unavailable_selected": 30,
+      "mae_seconds": {
+        "selected": 155.502111,
+        "persistence": 157.622848,
+        "seasonal_else_persistence": 177.122226,
+        "online_linear": 179.172885,
+        "validation_selector": 155.846858,
+        "blend": 145.463125
+      },
+      "choices": {
+        "persistence": 142,
+        "seasonal_else_persistence": 13,
+        "online_linear": 27
+      }
+    },
+    "30": {
+      "n": 269919,
+      "expected": 291564,
+      "coverage_fraction": 0.92576244,
+      "fallbacks": 2550,
+      "omitted_unavailable_selected": 56,
+      "mae_seconds": {
+        "selected": 169.469303,
+        "persistence": 175.643641,
+        "seasonal_else_persistence": 177.599565,
+        "online_linear": 197.825769,
+        "validation_selector": 168.586951,
+        "blend": 153.084123
+      },
+      "choices": {
+        "persistence": 112,
+        "seasonal_else_persistence": 29,
+        "online_linear": 41
+      }
+    }
+  },
+  "runs": [
+    {
+      "train_start_utc": "2026-10-26T00:05:00+00:00",
+      "train_end_utc": "2026-11-11T19:15:00+00:00",
+      "validation_start_utc": "2026-11-11T19:45:00+00:00",
+      "validation_end_utc": "2026-11-17T09:40:00+00:00",
+      "test_start_utc": "2026-11-17T10:10:00+00:00",
+      "test_end_utc": "2026-11-23T00:05:00+00:00",
+      "fresh_slots": 8052,
+      "horizons_minutes": {
+        "15": {
+          "n": 68062,
+          "expected": 72225,
+          "coverage_fraction": 0.94236068,
+          "fallbacks": 534,
+          "omitted_unavailable_selected": 0,
+          "mae_seconds": {
+            "selected": 151.38464,
+            "persistence": 153.016676,
+            "seasonal_else_persistence": 165.113867,
+            "online_linear": 178.178152,
+            "validation_selector": 152.458177,
+            "blend": 138.654793
+          },
+          "choices": {
+            "persistence": 36,
+            "seasonal_else_persistence": 4,
+            "online_linear": 5
+          }
+        },
+        "30": {
+          "n": 67834,
+          "expected": 72090,
+          "coverage_fraction": 0.94096269,
+          "fallbacks": 534,
+          "omitted_unavailable_selected": 0,
+          "mae_seconds": {
+            "selected": 160.856101,
+            "persistence": 170.660568,
+            "seasonal_else_persistence": 165.123065,
+            "online_linear": 199.399017,
+            "validation_selector": 161.222378,
+            "blend": 145.648738
+          },
+          "choices": {
+            "persistence": 26,
+            "online_linear": 9,
+            "seasonal_else_persistence": 10
+          }
+        }
+      }
+    },
+    {
+      "train_start_utc": "2026-11-02T00:05:00+00:00",
+      "train_end_utc": "2026-11-18T19:15:00+00:00",
+      "validation_start_utc": "2026-11-18T19:45:00+00:00",
+      "validation_end_utc": "2026-11-24T09:40:00+00:00",
+      "test_start_utc": "2026-11-24T10:10:00+00:00",
+      "test_end_utc": "2026-11-30T00:05:00+00:00",
+      "fresh_slots": 8047,
+      "horizons_minutes": {
+        "15": {
+          "n": 65488,
+          "expected": 73830,
+          "coverage_fraction": 0.8870107,
+          "fallbacks": 1041,
+          "omitted_unavailable_selected": 30,
+          "mae_seconds": {
+            "selected": 145.949333,
+            "persistence": 148.154486,
+            "seasonal_else_persistence": 197.781914,
+            "online_linear": 174.301436,
+            "validation_selector": 147.60321,
+            "blend": 149.091566
+          },
+          "choices": {
+            "persistence": 36,
+            "seasonal_else_persistence": 5,
+            "online_linear": 5
+          }
+        },
+        "30": {
+          "n": 65137,
+          "expected": 73692,
+          "coverage_fraction": 0.8839087,
+          "fallbacks": 957,
+          "omitted_unavailable_selected": 56,
+          "mae_seconds": {
+            "selected": 160.733311,
+            "persistence": 163.470485,
+            "seasonal_else_persistence": 198.803921,
+            "online_linear": 193.668077,
+            "validation_selector": 164.197203,
+            "blend": 155.557272
+          },
+          "choices": {
+            "persistence": 29,
+            "seasonal_else_persistence": 10,
+            "online_linear": 7
+          }
+        }
+      }
+    },
+    {
+      "train_start_utc": "2026-11-09T00:05:00+00:00",
+      "train_end_utc": "2026-11-25T19:15:00+00:00",
+      "validation_start_utc": "2026-11-25T19:45:00+00:00",
+      "validation_end_utc": "2026-12-01T09:40:00+00:00",
+      "test_start_utc": "2026-12-01T10:10:00+00:00",
+      "test_end_utc": "2026-12-07T00:05:00+00:00",
+      "fresh_slots": 8047,
+      "horizons_minutes": {
+        "15": {
+          "n": 68593,
+          "expected": 73830,
+          "coverage_fraction": 0.92906678,
+          "fallbacks": 805,
+          "omitted_unavailable_selected": 0,
+          "mae_seconds": {
+            "selected": 170.822144,
+            "persistence": 172.847973,
+            "seasonal_else_persistence": 187.188634,
+            "online_linear": 190.739043,
+            "validation_selector": 170.192673,
+            "blend": 156.867297
+          },
+          "choices": {
+            "persistence": 37,
+            "online_linear": 7,
+            "seasonal_else_persistence": 2
+          }
+        },
+        "30": {
+          "n": 68374,
+          "expected": 73692,
+          "coverage_fraction": 0.92783477,
+          "fallbacks": 804,
+          "omitted_unavailable_selected": 0,
+          "mae_seconds": {
+            "selected": 188.102117,
+            "persistence": 194.756954,
+            "seasonal_else_persistence": 187.981777,
+            "online_linear": 207.439367,
+            "validation_selector": 186.374262,
+            "blend": 166.828751
+          },
+          "choices": {
+            "persistence": 31,
+            "online_linear": 13,
+            "seasonal_else_persistence": 2
+          }
+        }
+      }
+    },
+    {
+      "train_start_utc": "2026-11-16T00:05:00+00:00",
+      "train_end_utc": "2026-12-02T19:15:00+00:00",
+      "validation_start_utc": "2026-12-02T19:45:00+00:00",
+      "validation_end_utc": "2026-12-08T09:40:00+00:00",
+      "test_start_utc": "2026-12-08T10:10:00+00:00",
+      "test_end_utc": "2026-12-14T00:05:00+00:00",
+      "fresh_slots": 8043,
+      "horizons_minutes": {
+        "15": {
+          "n": 68756,
+          "expected": 72225,
+          "coverage_fraction": 0.95196954,
+          "fallbacks": 257,
+          "omitted_unavailable_selected": 0,
+          "mae_seconds": {
+            "selected": 153.393038,
+            "persistence": 156.011824,
+            "seasonal_else_persistence": 159.289109,
+            "online_linear": 173.258748,
+            "validation_selector": 152.741355,
+            "blend": 137.369619
+          },
+          "choices": {
+            "persistence": 33,
+            "online_linear": 10,
+            "seasonal_else_persistence": 2
+          }
+        },
+        "30": {
+          "n": 68574,
+          "expected": 72090,
+          "coverage_fraction": 0.95122763,
+          "fallbacks": 255,
+          "omitted_unavailable_selected": 0,
+          "mae_seconds": {
+            "selected": 167.709221,
+            "persistence": 173.078397,
+            "seasonal_else_persistence": 159.447925,
+            "online_linear": 190.633243,
+            "validation_selector": 162.306347,
+            "blend": 144.38554
+          },
+          "choices": {
+            "persistence": 26,
+            "online_linear": 12,
+            "seasonal_else_persistence": 7
+          }
+        }
+      }
+    }
+  ]
+}
