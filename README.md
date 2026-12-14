@@ -1,12 +1,14 @@
 # MTA-Scan
 
-**[Live subway map](https://stelioszach.com/demos/mta-scan/)** · [Replay a day](https://stelioszach.com/demos/mta-scan/?view=history) · [Compare ten models](https://stelioszach.com/demos/mta-scan/?view=stations#results) · [Technical report (PDF)](artifacts/platform-study/mta-scan-study.pdf) · [Run the study](research/graph/README.md)
+**[Live subway map](https://stelioszach.com/demos/mta-scan/)** · [Replay a day](https://stelioszach.com/demos/mta-scan/?view=history) · [Compare ten models](https://stelioszach.com/demos/mta-scan/?view=stations#results) · [Technical report (PDF)](artifacts/platform-study/mta-scan-study.pdf) · [Run the study](research/graph/README.md) · [Project timeline](TIMELINE.md)
 
 MTA-Scan estimates how far apart the first two predicted arrivals on a subway platform will be **when the feed updates 15 or 30 minutes later**. It also flags unusual gaps in the current feed, explains each score and shows official service notices separately. A change in arrival estimates can reflect an updated prediction. Actual train passages and passenger waits are unobserved.
 
 [![Historical map of New York, a platform forecast at Fulton Street, and the later estimate. Map © Mapbox © OpenStreetMap contributors.](artifacts/platform-study/replay.jpg)](https://stelioszach.com/demos/mta-scan/?view=history)
 
 At **Fulton St, line 4, December 12 at 8 AM** the gap in the feed was 8m 56s. The offline model estimated 7m 37s for 8:30. The later feed showed 7m 42s. Move the timeline to inspect other outcomes, including misses and missing data. The six-day replay uses archived N platforms. The [189 forecasts recorded in advance](https://stelioszach.com/demos/mta-scan/?view=recorded#results) come from a separate line and direction model.
+
+[View the project on the portfolio](https://stelioszach.com/projects/#mta-scan)
 
 ## Which forecasts held up?
 

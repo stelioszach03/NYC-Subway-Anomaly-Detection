@@ -22,7 +22,7 @@ The API reports **short-window feasibility** and publishes **zero forecasts**. T
 ## Source and isolation checks
 
 - Six critical worker/evaluation/export/time-source files matched commit [`99260d8`](https://github.com/stelioszach03/NYC-Subway-Anomaly-Detection/commit/99260d8ddf289a20c3436746faf4ed3004879bf2). The cached evaluation's source manifest matched the installed files. The [commit's CI run passed](https://github.com/stelioszach03/NYC-Subway-Anomaly-Detection/actions/runs/36062813681).
-- Four public service/UI files matched portfolio commit [`dff430d`](https://github.com/stelioszach03/stelioszach-portfolio/commit/dff430dc4aef55776281db04107ec78d9fc282c2).
+- Four public service/UI files matched portfolio commit `dff430d` ([same snapshot in the current history](https://github.com/stelioszach03/stelioszach-portfolio/commit/e2ca494e967ee2704ca032e116784268769d06d7)).
 - Checks entered the actual public service's mount namespace and switched to its process identity. Reading the dedicated sanitized summary was allowed; a write-open attempt was denied and its bind mount was read-only. Access to the private history and temporal databases was denied. No contents of those databases were read under the public identity and no write/truncate operation was performed.
 - Comparing the pre-deployment backup with the retained source archive found **all 10,224 existing poll rows and 10,224 compressed snapshot payloads unchanged**. Both earlier public coverage-audit hashes also reconciled exactly.
 - **128 new polls** had the explicit `response_available_v2` marker. Their stored observed/completion timestamps matched and did not precede request start. Legacy rows were not rewritten to conceal the earlier request-start semantics.
