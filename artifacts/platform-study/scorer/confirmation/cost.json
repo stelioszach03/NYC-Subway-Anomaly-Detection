@@ -1,0 +1,29 @@
+{
+  "machine": "arm64",
+  "nonempty_windows": 576,
+  "numpy": "2.5.5",
+  "platform": "Darwin",
+  "python": "3.12.13",
+  "river": "0.25.0",
+  "rows": 9022,
+  "scoring_and_learning": {
+    "gated_v3_1": {
+      "mean_us_per_row": 39.056,
+      "median_ms_per_nonempty_window": 0.5533,
+      "p95_ms_per_nonempty_window": 0.7146,
+      "seconds": 0.352361
+    },
+    "legacy_v2": {
+      "mean_us_per_row": 218.872,
+      "median_ms_per_nonempty_window": 3.1745,
+      "p95_ms_per_nonempty_window": 7.8376,
+      "seconds": 1.974661
+    },
+    "preview_v3": {
+      "mean_us_per_row": 40.937,
+      "median_ms_per_nonempty_window": 0.5414,
+      "p95_ms_per_nonempty_window": 0.7521,
+      "seconds": 0.369335
+    }
+  }
+}

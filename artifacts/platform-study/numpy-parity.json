@@ -1,0 +1,14 @@
+{
+  "n_origins": 4032,
+  "n_forecasts": 1622952,
+  "maximum_absolute_seconds": {
+    "prediction": 0.00030517578125,
+    "lower": 0.00030517578125,
+    "upper": 0.000244140625,
+    "daily": 0.0,
+    "current": 0.0
+  },
+  "elapsed_seconds": 11.233880084007978,
+  "mean_ms_per_origin": 2.786180576390868,
+  "numpy": "2.5.5"
+}

@@ -9,7 +9,7 @@ from evaluation.artifacts import write_replay_artifacts
 from evaluation.baselines import add_baseline_scores
 from evaluation.metrics import evaluate_methods
 from worker.features import build_feature_frame
-from worker.ml_online import new_bundle, score_feature_row
+from worker.legacy_replay_score import new_bundle, score_feature_row
 
 
 METHOD_COLUMNS = {
@@ -56,6 +56,7 @@ def load_replay_dataset(path: str | Path) -> pd.DataFrame:
 
 
 def replay_online_model(feature_df: pd.DataFrame) -> pd.DataFrame:
+    """Reproduce the historical scoring rule, independently of the current live model."""
     bundle = new_bundle()
     rows: list[dict[str, Any]] = []
 
@@ -78,7 +79,7 @@ def replay_online_model(feature_df: pd.DataFrame) -> pd.DataFrame:
 
 def run_replay_evaluation(dataset_path: str | Path, out_dir: str | Path) -> dict[str, Any]:
     source_df = load_replay_dataset(dataset_path)
-    feature_df = build_feature_frame(source_df)
+    feature_df = build_feature_frame(source_df, legacy_replay=True)
     replay_df = replay_online_model(feature_df)
     scored_df = add_baseline_scores(replay_df)
     metrics = evaluate_methods(scored_df, METHOD_COLUMNS, label_col="label", threshold=0.6)

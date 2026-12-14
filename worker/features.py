@@ -295,18 +295,20 @@ def _normalize_rows(df: pd.DataFrame) -> pd.DataFrame:
     return out.sort_values(["observed_ts", "route_id", "stop_id"]).reset_index(drop=True)
 
 
-def _enrich_group(group: pd.DataFrame) -> pd.DataFrame:
-    g = group.sort_values("observed_ts").copy()
+def _enrich_group(group: pd.DataFrame, *, legacy_replay=False) -> pd.DataFrame:
+    g = group.sort_values("observed_ts", kind="stable").copy()
+    fallback = g["headway_sec"] if legacy_replay else 0.0
+    g["history_count"] = np.minimum(np.arange(len(g)), 24)
 
     history = g["headway_sec"].shift(1)
     prev_obs = g["observed_ts"].shift(1)
-    g["lag_headway_1"] = history.fillna(g["headway_sec"])
+    g["lag_headway_1"] = history.fillna(fallback)
     g["lag_headway_2"] = g["headway_sec"].shift(2).fillna(g["lag_headway_1"])
     g["observation_gap_sec"] = (
         (g["observed_ts"] - prev_obs).dt.total_seconds().fillna(g["lag_headway_1"])
     )
 
-    g["rolling_mean_6"] = history.rolling(window=6, min_periods=1).mean().fillna(g["headway_sec"])
+    g["rolling_mean_6"] = history.rolling(window=6, min_periods=1).mean().fillna(fallback)
     g["rolling_std_6"] = history.rolling(window=6, min_periods=2).std().fillna(0.0)
     g["rolling_q10_12"] = history.rolling(window=12, min_periods=3).quantile(0.10).fillna(g["rolling_mean_6"])
     g["rolling_q50_12"] = history.rolling(window=12, min_periods=3).quantile(0.50).fillna(g["rolling_mean_6"])
@@ -314,6 +316,13 @@ def _enrich_group(group: pd.DataFrame) -> pd.DataFrame:
     g["station_median_24"] = history.rolling(window=24, min_periods=3).median().fillna(g["rolling_mean_6"])
     g["station_mad_24"] = history.rolling(window=24, min_periods=3).apply(_rolling_mad, raw=True).fillna(0.0)
 
+    if not legacy_replay and g["observed_ts"].duplicated().any():
+        # All rows at a given timestamp have the same pre-observation history.
+        prior = [
+            "history_count", "lag_headway_1", "lag_headway_2", "observation_gap_sec", "rolling_mean_6",
+            "rolling_std_6", "rolling_q10_12", "rolling_q50_12", "rolling_q90_12", "station_median_24", "station_mad_24",
+        ]
+        g[prior] = g.groupby("observed_ts")[prior].transform("first")
     std_floor = np.maximum(g["rolling_std_6"].to_numpy(dtype=float), 30.0)
     mad_floor = np.maximum(g["station_mad_24"].to_numpy(dtype=float), 30.0)
     quantile_band = np.maximum((g["rolling_q90_12"] - g["rolling_q10_12"]).to_numpy(dtype=float), 45.0)
@@ -327,7 +336,7 @@ def _enrich_group(group: pd.DataFrame) -> pd.DataFrame:
     return g
 
 
-def build_feature_frame(rows: pd.DataFrame | Sequence[dict[str, Any]]) -> pd.DataFrame:
+def build_feature_frame(rows: pd.DataFrame | Sequence[dict[str, Any]], *, legacy_replay=False) -> pd.DataFrame:
     """Build enriched numeric features from score-like rows.
 
     Expected columns: `route_id`, `stop_id`, `observed_ts`, `event_ts`, `headway_sec`.
@@ -345,6 +354,7 @@ def build_feature_frame(rows: pd.DataFrame | Sequence[dict[str, Any]]) -> pd.Dat
             "event_ts",
             "headway_sec",
             "predicted_headway_sec",
+            "history_count",
             *NUMERIC_FEATURE_COLUMNS,
         ]
         return pd.DataFrame(columns=cols)
@@ -364,7 +374,7 @@ def build_feature_frame(rows: pd.DataFrame | Sequence[dict[str, Any]]) -> pd.Dat
         for route, stop in zip(df["route_id"].tolist(), df["stop_id"].tolist())
     ]
 
-    enriched_groups = [_enrich_group(group) for _, group in df.groupby(["route_id", "stop_id"], sort=False)]
+    enriched_groups = [_enrich_group(group, legacy_replay=legacy_replay) for _, group in df.groupby(["route_id", "stop_id"], sort=False)]
     enriched = pd.concat(enriched_groups, ignore_index=True).sort_values(["observed_ts", "route_id", "stop_id"]).reset_index(drop=True)
 
     event_delta = (enriched["event_ts"] - enriched["observed_ts"]).dt.total_seconds()
@@ -392,6 +402,7 @@ def build_feature_frame(rows: pd.DataFrame | Sequence[dict[str, Any]]) -> pd.Dat
 
 
 def feature_vector_from_row(row: dict[str, Any]) -> dict[str, float]:
+    """Full context vector for archived evaluation only. Never pass to the live predictor."""
     vector: dict[str, float] = {}
     for col in NUMERIC_FEATURE_COLUMNS:
         value = row.get(col, 0.0)
@@ -456,7 +467,7 @@ def _fetch_recent_window(window_sec: int) -> pd.DataFrame:
             )
             .where(Score.observed_ts >= cutoff)
             .where(Score.headway_sec.is_not(None))
-            .order_by(Score.observed_ts.asc())
+            .order_by(Score.observed_ts.asc(), Score.id.asc())
         )
         rows = session.execute(stmt).all()
 
@@ -504,7 +515,7 @@ def latest_batch_for_training(limit: int = 128, history_size: int | None = None)
             select(Score.id, Score.observed_ts)
             .where(Score.headway_sec.is_not(None))
             .where(Score.predicted_headway_sec.is_(None))
-            .order_by(Score.observed_ts.asc())
+            .order_by(Score.observed_ts.asc(), Score.id.asc())
             .limit(limit)
         ).all()
         if not pending:
@@ -525,7 +536,7 @@ def latest_batch_for_training(limit: int = 128, history_size: int | None = None)
             )
             .where(Score.headway_sec.is_not(None))
             .where(Score.observed_ts <= max_pending_ts)
-            .order_by(Score.observed_ts.desc())
+            .order_by(Score.observed_ts.desc(), Score.id.desc())
             .limit(history_limit)
         ).all()
 

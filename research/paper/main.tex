@@ -1,0 +1,214 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=23mm,headheight=20pt,headsep=6mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,newpxtext,newpxmath}
+\usepackage[scaled=.94]{sourcesanspro}
+\usepackage{microtype,graphicx,booktabs,array,fancyhdr,titlesec,enumitem,xcolor,tikz,xurl,hyperref}
+\definecolor{ink}{HTML}{102941}
+\definecolor{sea}{HTML}{006862}
+\definecolor{rust}{HTML}{AC3C19}
+\definecolor{slate}{HTML}{465E73}
+\definecolor{grid}{HTML}{D4DFE6}
+\newcommand{\Title}{Forecasting Gaps in Subway Arrival Estimates}
+\newcommand{\Repo}{https://github.com/stelioszach03/NYC-Subway-Anomaly-Detection}
+\newcommand{\Study}{\Repo/tree/main/artifacts/platform-study}
+\hypersetup{colorlinks=true,allcolors=sea,bookmarksnumbered=true,
+ pdftitle={Forecasting Gaps in Subway Arrival Estimates}, pdfauthor={Stelios Zacharioudakis},
+ pdfsubject={A chronological comparison across four New York City subway lines}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus .5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}\Title}
+\fancyhead[R]{\sffamily\small\bfseries\color{sea}MTA-SCAN}
+\fancyfoot[L]{\sffamily\small\color{slate}Stelios Zacharioudakis\enspace / \enspace Technical report \enspace / \enspace December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{20}{22}\selectfont}{\textcolor{sea}{\thesection}}{.55em}{}
+\titleformat{\subsection}{\sffamily\bfseries\color{ink}\large}{}{0em}{}
+\titlespacing*{\section}{0pt}{6pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\newcommand{\captionline}[1]{{\small\color{slate}#1\par}}
+\newcommand{\heading}[1]{{\sffamily\bfseries\color{sea}#1}}
+\renewcommand{\arraystretch}{1.19}
+\raggedbottom
+\makeatletter\let\tableinput\@@input\makeatother
+\begin{document}\color{ink}
+\thispagestyle{first}
+{\color{sea}\sffamily\bfseries\small MTA-SCAN \quad / \quad TRANSIT FORECASTING \hfill TECHNICAL REPORT \quad 01}\par
+\vspace{3pt}{\color{sea}\hrule height 1.2pt}\vspace{14pt}
+{\sffamily\bfseries\fontsize{29}{31}\selectfont Forecasting Gaps in Subway\\Arrival Estimates\par}
+\vspace{2pt}{\large\sffamily\color{slate}A chronological comparison across four New York City subway lines\par}
+\vspace{7pt}\textbf{Stelios Zacharioudakis}\quad\href{https://stelioszach.com/demos/mta-scan/}{Interactive replay}\quad
+\href{\Repo}{Source code}\quad\href{\Study}{Data and model}\par
+\vspace{6pt}
+\heading{Abstract}\quad
+Can a platform's future arrival estimates be forecast more accurately by sharing information across its line? We study gaps between the first two predicted arrivals in later snapshots of the New York City subway feed. A 70-day archive yields 214 directional route-platform pairs across lines 1, 4, 7 and L. A compact adaptive Graph WaveNet achieved mean absolute errors of 97.53 and 112.67 seconds at 15 and 30 minutes on a 14-day holdout. A historical clock median achieved 116.76 and 116.87 seconds. The shorter-horizon advantage appeared on all 14 test dates. At 30 minutes the median won on seven dates. Removing the fixed adjacency walks from the adaptive model changed either error by less than 0.05 seconds. In a separate, sparsely observed test, high predicted gap risk was a poor way to select the next line with an official notice. The forecast concerns the feed's evolving estimates. Actual train passages and passenger waits remain unobserved.
+
+\section{What the forecast measures}
+At 08:00 the first two estimated arrivals might be 08:04 and 08:10. The current gap is six minutes. The 15-minute forecast asks how far apart the first two arrival estimates will be when the feed is read at 08:15. The trains at the front of the list can change.
+
+Let $i$ identify a route and directional platform, and let $t$ be a five-minute UTC boundary. Retain the earliest valid estimate for each distinct trip instance within $[t,t+3600]$ seconds. Sort the retained times as $a_{i,t}^{(1)}\le a_{i,t}^{(2)}\le\cdots$. With two or more trips define
+\[
+g_{i,t}=a_{i,t}^{(2)}-a_{i,t}^{(1)},\qquad
+\widehat{g}_{i,t+h}=f_h(\mathcal F_t),\qquad h\in\{900,1800\}\ \text{seconds}.
+\]
+Here $\mathcal F_t$ contains data actually received by $t$ and known calendar information. A tie produces zero. An absent second train produces a missing value. This distinction matters when service becomes sparse. An estimate may change with a timetable revision even when two actual passage times do not change.
+
+\subsection{An example from the replay}
+On December 12 at 08:00 New York time, the two estimates at Fulton Street on line 4 (N platform) were 8 minutes 56 seconds apart. An offline reconstruction forecast a gap of 7 minutes 37 seconds at 08:30. The later feed showed 7 minutes 42 seconds. This one example illustrates the target. The tables report all eligible pairs, including large misses.
+\vfill
+\captionline{Independent research using MTA public feeds [1, 2]. The MTA does not endorse this project. The experimental display may lag current service. This report has not undergone peer review.}
+\newpage
+\section{Study design}
+\subsection{Availability and coverage}
+We require complete fresh coverage across eight feed groups in the five minutes ending at the origin. A source timestamp alone cannot make a later response available earlier. The collector excludes ineligible updates and keys trip instances by trip ID, service date and start time where recorded [2]. We retained 20,093 of 20,160 time bins. Of 280 route-platform candidates, 214 were present in at least 70\% of \emph{training} bins. The resulting grid has 4,129,518 observed values. Selection favors well-reported platforms.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrl@{}}
+\toprule
+Partition & 2026 dates, UTC inclusive & Days & Role\\ \midrule
+Training & Oct 5 to Nov 15 & 42 & Nodes, scaling, model fitting\\
+Validation & Nov 16 to Nov 22 & 7 & Checkpoints and methods\\
+Calibration & Nov 23 to Nov 29 & 7 & Interval radii and upper-tail rates\\
+Test & Nov 30 to Dec 13 & 14 & Frozen evaluation\\ \bottomrule
+\end{tabular*}
+\end{center}
+Each eligible origin and its outcome belong to the same partition. Earlier history can cross a boundary. Let $S_h$ contain the test pairs with an observed origin and target, shared by all methods. Our primary loss, in seconds, weights each eligible pair equally,
+\[
+\operatorname{MAE}_h=|S_h|^{-1}\sum_{(i,t)\in S_h}\left|g_{i,t+h}-\widehat{g}_{i,t+h}\right|.
+\]
+Missing outcomes contribute neither a zero error nor a fabricated label. At 15 minutes, $805{,}102$ of $862{,}206$ possible pairs qualify (93.38\%). At 30 minutes $803{,}568$ of $861{,}564$ qualify (93.27\%). The last three or six origins cannot have an outcome inside the test period.
+
+\subsection{Comparators and fitting}
+Persistence repeats the last gap. Daily and weekly estimates look back 24 and 168 elapsed hours from the target, falling back to the current gap if unavailable. The equal blend averages persistence and daily estimates. The historical median uses training values at the same platform, New York half-hour and weekday or weekend group, with a platform median fallback.
+
+All five neural models see eight snapshots ending at $t$. Inputs include the current gap and prior-day matches for both horizons, three availability indicators, local daily and weekly sine and cosine terms, and the platform median. Gap inputs are centered at the training median and divided by 300 seconds. Missing inputs use that median and retain their flags. Models predict both horizons directly.
+
+Each model uses width 12, AdamW, learning rate 0.004, weight decay 0.01, gradient norm cap 5 and batches of 96 origins. Training minimizes masked absolute error for five epochs. For each seed (42, 31415), the checkpoint with the lowest mean validation MAE over the two horizons enters the ensemble. We average its two seed forecasts after clipping to $[0,3600]$. The lowest validation MAE selects the method at each horizon. We do not refit after selection.
+\newpage
+\section{Sharing information across platforms}
+We build 208 directed links using successive stops in the first two training days. Two stops must occur on the same trip update sequence, in the same direction, with a positive time difference of at most 15 minutes. We require at least 100 transitions and at least 10\% of observed outgoing transitions. Repeated updates can describe the same train. The resulting graph represents recurring service adjacencies.
+
+The STGCN variant [3] uses a normalized symmetric graph between temporal gates. Replacing this graph with the identity gives the temporal control. The diffusion GRU [4] uses one step in each direction in its gates and candidate state. Its direct readout differs from the original sequence decoder. The two Graph WaveNet variants [5] use gated causal dilations of 1, 2 and 4, residual paths and skip connections.
+
+For the adaptive model, let $G(i)$ be the nodes on platform $i$'s line and direction. Six-dimensional embeddings $u_i$ and $v_j$ define the learned support
+\[
+  A_{ij}=\frac{\mathbf{1}\{j\in G(i)\}\exp(\max(0,u_i^\top v_j))}
+  {\sum_{k\in G(i)}\exp(\max(0,u_i^\top v_k))}.
+\]
+Each block mixes $Z$, $P_{\rm f}Z$, $P_{\rm r}Z$ and $AZ$, where $Z$ is the gated output and $P_{\rm f},P_{\rm r}$ are fixed forward and reverse walks. The fixed model substitutes $Z$ for $AZ$. The adaptive model has 6,998 parameters per fit, compared with 4,430 for the fixed model. Their comparison changes both capacity and information sharing.
+
+\subsection{Results by method}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Validation MAE (s)}&\multicolumn{2}{c}{Test MAE (s)}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method & 15 min & 30 min & 15 min & 30 min\\ \midrule
+\tableinput methods.tex
+\bottomrule
+\end{tabular*}
+\end{center}
+\captionline{Table 1. Every method uses the same mask within a horizon. Lower is better. Bold marks the method selected on validation. Compact models implement components of the cited architectures.}
+
+The adaptive model reduced pooled test MAE by 34.26\% and 31.75\% relative to persistence. Its median absolute errors were 62.14 and 73.28 seconds. Root mean squared errors of 152.92 and 171.79 seconds indicate a substantial tail of larger misses. The two seed-specific MAEs at 30 minutes were 116.02 and 111.95 seconds. Two seeds provide a limited assessment of training variability.
+\newpage
+\section{Where the improvement holds}
+The strongest simple reference on validation was the clock median. The 15-minute advantage held on all four lines. At 30 minutes the learned model did worse on lines 4 and 7. Line L accounts for much of the pooled gain at the longer horizon.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{15 minutes}&\multicolumn{3}{c}{30 minutes}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Line & Pairs & Median & Adaptive & Pairs & Median & Adaptive\\ \midrule
+\tableinput routes.tex
+\bottomrule
+\end{tabular*}
+\end{center}
+\captionline{Table 2. Test MAE in seconds. Each line combines both platform directions.}
+
+\subsection{Daily change in error relative to the historical median}
+{\small\sffamily\color{slate}Seconds \hfill \textcolor{sea}{\rule{10pt}{7pt}\ \ 15 min}\qquad\textcolor{rust}{\rule{10pt}{7pt}\ \ 30 min}\quad}\par
+\begin{center}\begin{tikzpicture}[x=1.02cm,y=.066cm,font=\sffamily\small,text=slate]
+\foreach \y in {-40,-30,-20,-10,0,10} {
+ \draw[grid] (-.5,\y)--(13.5,\y);
+ \node[left] at (-.54,\y){$\y$};
+}
+\draw[slate] (-.5,0)--(13.5,0);
+\input{chart.tex}
+\end{tikzpicture}\end{center}
+\captionline{Figure 1. Adaptive minus median MAE by UTC date, November 30 to December 13. Bars below zero favor the adaptive model. The largest gains fall on the two weekends.}
+
+Across ten UTC weekdays the 30-minute model added 1.31 seconds of error. Across four weekend dates it saved 20.31 seconds. We identified this split after seeing the results. Two weekends cannot establish a recurring effect.
+
+To retain dependence across platforms and horizons, we resampled whole UTC days in pairs [6]. Each draw concatenates seven two-day blocks sampled with replacement from 13 overlapping blocks. We recompute count-weighted differences in 4,000 paired draws (seed 713). The central 95\% ranges reflect sensitivity to this particular set of days.
+
+The adaptive model's MAE minus the historical median's was $-19.23$ seconds at 15 minutes (range $[-25.75,-13.16]$) and $-4.19$ at 30 minutes ($[-10.56,+1.39]$). Against the temporal control the differences were $-15.76$ ($[-16.75,-14.54]$) and $-5.05$ ($[-5.79,-4.11]$).
+
+\subsection{Do the fixed links matter?}
+In an exploratory refit, replacing both fixed walks by identity while keeping learned mixing gave 97.57 and 112.66 seconds. Both paired ranges for the change include zero. One within-group permutation of the fixed links yielded 98.35 and 113.03. Learned embeddings may encode station identity or shared timetables. The experiment cannot attribute the gain to physical propagation along tracks.
+\newpage
+\section{Uncertainty and unusual gaps}
+\subsection{What a 90\% band captured}
+Using the seven days after validation, group absolute forecast residuals by platform, horizon, and six-hour band of New York origin time. For $n$ calibration residuals the radius is the $\lceil 0.90(n+1)\rceil$-th smallest [7]. If a group has fewer than 96 observations, pool across platforms within the band, then across all bands if needed. The adaptive model needed no pooling. Intersect the resulting symmetric band with $[0,3600]$.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Horizon & Calibration pairs & Empirical test coverage & Mean width\\ \midrule
+15 minutes & 401,617 & 87.98\% & 398.51 s\\
+30 minutes & 399,840 & 89.81\% & 499.11 s\\ \bottomrule
+\end{tabular*}
+\end{center}
+\captionline{Table 3. Coverage is the fraction of observed targets within the band. Width averages the clipped upper bound minus the lower bound.}
+
+The 15-minute band fell short of 90\% overall and covered only 83.50\% on December 6. Observations overlap across clocks and platforms. Dependence, distribution shift and selective reporting make nominal coverage an objective rather than a guarantee.
+
+\subsection{Exceeding the usual range}
+We also ask whether a platform's gap at 30 minutes will exceed a local threshold. Let $q_i(s)$ be its training 90th percentile at the local hour of $s$, split by weekday versus weekend and floored at 60 seconds. With fewer than 64 observations use the platform's pooled percentile. On the calibration week, bin $\widehat g_{i,t+h}/q_i(t+h)$ and pool adjacent bins until observed exceedance frequencies are nondecreasing. Repeating the calibration with persistence yields a matched baseline.
+
+Using $z=\mathbf{1}\{g_{i,t+h}>q_i(t+h)\}$, the mean squared probability error $\frac{1}{N}\sum_j(p_j-z_j)^2$ was 0.09128. Calibrated persistence scored 0.09579 and the constant calibration frequency scored 0.09421. Across 803,568 test pairs, the mean estimate was 12.11\%, above the observed 10.38\% (83,398 events). Ten equal-width probability bins gave a count-weighted absolute calibration error of 2.32 percentage points. Reported frequencies apply to similar historical forecasts. They do not quantify disruption risk.
+
+\subsection{Time until the gap returns below the threshold}
+For each reading above $q_i(t)$, keep that threshold fixed. Count five-minute steps to the first reading at or below it, capped at one hour. Missing readings censor follow-up. Train a Kaplan--Meier median [8] by platform and initial exceedance ratio, pooling sparse groups. Of 84,133 high test readings, 1,799 were censored early. Among 82,334 scored readings, 79,938 returned within the hour and 2,396 reached the cap without a return.
+
+The conditional estimate's MAE was 5.148 minutes versus 5.186 for always predicting five minutes. This small difference and potentially informative censoring warrant caution. Multiple starting points can come from the same spell. The resulting durations describe the feed, with no observation of physical incident resolution.
+\newpage
+\section{Can gap forecasts anticipate notices?}
+We tested this separately by linking the forecast to first receipts of unplanned service notices. The exploratory four-line panel covers December 7 at 01:00 through December 14 at 00:00 UTC, with a split at December 11 at 22:00. For each half hour, rank one line by mean calibrated platform exceedance rate. For comparison, use its prior frequency of new notices, $(k+1)/(n+2)$, with $k$ positive windows among $n$ eligible training windows. Use the same line order to break ties.
+
+Each line needs coverage in both directions at the origin. A label requires at least one fresh alert feed response in each of seven five-minute bins ending at the origin through 30 minutes later. Missing coverage censors both rules. A positive label means at least one new eligible message on that line in $(t,t+1800]$. A single message can name several lines. Only 115 of 234 earlier origins and 31 of 100 later origins qualify.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Top line per half hour & Matched picks & Precision & Recall\\ \midrule
+Mean forecast gap risk & 1/31 & 3.23\% & 1/11\\
+Historical notice frequency & 6/31 & 19.35\% & 6/11\\ \bottomrule
+\end{tabular*}
+\end{center}
+\captionline{Table 4. The 31 evaluated origins contain 11 positive line windows on 10 origins. This is a different task from the earlier network-wide three-line ranking.}
+
+Recall uses positive line windows as its denominator. The reference always chose line 1. The risk rule selected L at 25 origins. Only one positive L window occurred. Across all 11 positives the median time from origin to first receipt was 582 seconds. Using the MTA creation time [9] gives 394 seconds. Two messages predated the decision. Neither clock identifies incident onset. Allowing a difference of $\pm1$ for each of 69 missing origins gives conservative outer bounds of $-74$ to $+64$ percentage points for the full grid. The observed result gives no basis for issuing incident warnings from these estimates.
+
+\subsection{Conclusion and reproducibility}
+The most consistent finding is the 15-minute gain over the clock median. Further evaluation needs fresh seasons, additional lines and independent passage or incident records. The \href{\Study/inputs}{derived grid}, \href{\Repo/tree/main/research/graph}{training and replay code}, \href{\Study/notices}{notice panel} and \href{\Study/scorer}{separate current-gap audit} are public. Replaying frozen weights on CPU recovered both pooled MAEs within $10^{-5}$ s. One ratio near a bin edge changed its assigned rate without changing the six-decimal Brier score.
+
+\subsection{References}
+{\small\raggedright
+[1] Metropolitan Transportation Authority. \href{https://www.mta.info/developers}{Developer resources and real-time feeds}. \href{https://www.mta.info/developers/terms-and-conditions}{Data terms}.\par
+[2] MobilityData. \href{https://gtfs.org/documentation/realtime/reference/}{GTFS Realtime reference, TripUpdate and Alert messages}.\par
+[3] B. Yu, H. Yin and Z. Zhu (2018). \href{https://arxiv.org/abs/1709.04875}{Spatio-Temporal Graph Convolutional Networks}. IJCAI.\par
+[4] Y. Li et al. (2018). \href{https://arxiv.org/abs/1707.01926}{Diffusion Convolutional Recurrent Neural Network}. ICLR.\par
+[5] Z. Wu et al. (2019). \href{https://arxiv.org/abs/1906.00121}{Graph WaveNet for Deep Spatial-Temporal Graph Modeling}. IJCAI.\par
+[6] H. R. Künsch (1989). \href{https://doi.org/10.1214/aos/1176347265}{The jackknife and the bootstrap for general stationary observations}.\par
+[7] A. N. Angelopoulos and S. Bates (2021). \href{https://arxiv.org/abs/2107.07511}{A Gentle Introduction to Conformal Prediction}.\par
+[8] E. L. Kaplan and P. Meier (1958). \href{https://doi.org/10.2307/2281868}{Nonparametric estimation from incomplete observations}.\par
+[9] MTA. \href{https://raw.githubusercontent.com/OneBusAway/onebusaway-gtfs-realtime-api/master/src/main/proto/com/google/transit/realtime/gtfs-realtime-service-status.proto}{Mercury alert extension schema, field 1001}. OneBusAway mirror.\par}
+\end{document}

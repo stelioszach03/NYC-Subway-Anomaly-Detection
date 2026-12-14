@@ -1,0 +1,34 @@
+[Unit]
+Description=Predict platform spacing and evaluate timestamped forecasts
+OnSuccess=mta-platform-publish.service
+After=mta-history.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+User=mta-history
+StateDirectory=mta-platform-eval
+StateDirectoryMode=0700
+RuntimeDirectory=mta-platform-report
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+BindReadOnlyPaths=/var/lib/private/mta-temporal:/run/mta-features
+WorkingDirectory=/srv/mta-history
+Environment=OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+ExecStart=/srv/mta-history/.platform-venv/bin/python -B -m research.monitor.serve --state /var/lib/mta-platform-eval --source /run/mta-features/features.sqlite3 --weights /srv/mta-history/artifacts/platform-study/model --output /run/mta-platform-report/forecast.json
+UMask=0077
+Nice=15
+CPUQuota=40%
+MemoryHigh=128M
+MemoryMax=256M
+TimeoutStartSec=45
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
