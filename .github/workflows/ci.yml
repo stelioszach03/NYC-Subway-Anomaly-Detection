@@ -40,6 +40,13 @@ jobs:
       - name: Run unit tests only
         run: PYTHONPATH=. pytest -q -m "not integration"
 
+      - name: Verify public platform benchmark and notice panel
+        run: |
+          python -m research.graph.verify artifacts/platform-study
+          python -m research.monitor.notice_eval
+          python -m unittest research.graph.test_public research.monitor.test_notice_eval
+          python research/paper/tables.py
+          git diff --exit-code -- research/paper
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

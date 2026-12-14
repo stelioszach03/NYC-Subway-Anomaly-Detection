@@ -1,0 +1,57 @@
+{
+  "scope": "Exploratory comparison with the validation-selected simple reference. Day grouping uses UTC origin dates.",
+  "sign": "Selected model MAE minus reference MAE in seconds. Lower is better.",
+  "slice_hash": "322821d038a4ca20822c3b68c9ad265414d1473889dd29084b6467ae0dc3e2a2",
+  "bootstrap": {
+    "draws": 4000,
+    "seed": 713,
+    "block_days": 2,
+    "unit": "UTC origin day",
+    "interval": [
+      0.025,
+      0.975
+    ]
+  },
+  "horizons_minutes": {
+    "15": {
+      "selected": "graph_wavenet",
+      "reference": "historical",
+      "point": -19.232230165526868,
+      "percentiles": [
+        -25.752795310064695,
+        -13.157921832086457
+      ],
+      "days_lower_error": 14,
+      "weekday_utc": {
+        "days": 10,
+        "n": 599754,
+        "point": -13.293174067499775
+      },
+      "weekend_utc": {
+        "days": 4,
+        "n": 205348,
+        "point": -36.57826056765468
+      }
+    },
+    "30": {
+      "selected": "graph_wavenet",
+      "reference": "historical",
+      "point": -4.1937603811977215,
+      "percentiles": [
+        -10.561758661479255,
+        1.3917884928665922
+      ],
+      "days_lower_error": 7,
+      "weekday_utc": {
+        "days": 10,
+        "n": 599151,
+        "point": 1.3061610894167444
+      },
+      "weekend_utc": {
+        "days": 4,
+        "n": 204417,
+        "point": -20.31415863105037
+      }
+    }
+  }
+}

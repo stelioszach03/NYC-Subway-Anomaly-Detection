@@ -1,0 +1,35 @@
+{
+  "horizons_minutes": {
+    "15": {
+      "n": 805102,
+      "mae": 97.52914213510616,
+      "rmse": 152.91883571409943,
+      "median_ae": 62.14146423339844,
+      "interval_coverage": 0.8798127442237133,
+      "mean_width": 398.5139242654524
+    },
+    "30": {
+      "n": 803568,
+      "mae": 112.67283514863195,
+      "rmse": 171.7863808434631,
+      "median_ae": 73.27890014648438,
+      "interval_coverage": 0.8980733428907074,
+      "mean_width": 499.1129348467127
+    }
+  },
+  "maximum_radius_difference_s": 0.000244140625,
+  "maximum_risk_refit_probability_difference": 0.0,
+  "risk_refit_brier": 0.0912751188786561,
+  "risk_frozen_brier": 0.0912751188786561,
+  "risk_n": 803568,
+  "risk_positives": 83398,
+  "recovery": {
+    "high": 84133,
+    "scored": 82334,
+    "excluded": 1799,
+    "within_hour": 79938,
+    "model_mae_min": 5.147569655306435,
+    "simple_median_min": 5,
+    "simple_mae_min": 5.185585541817475
+  }
+}

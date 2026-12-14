@@ -1,10 +1,41 @@
 # MTA-Scan
 
-**[Live NYC subway monitor](https://stelioszach.com/demos/mta-scan/)** · [Deployed adapter and UI source](https://github.com/stelioszach03/stelioszach-portfolio/tree/main/demo-services/mta-scan)
+**[Live subway map](https://stelioszach.com/demos/mta-scan/)** · [Replay a day](https://stelioszach.com/demos/mta-scan/?view=history) · [Compare ten models](https://stelioszach.com/demos/mta-scan/?view=stations#results) · [Technical report (PDF)](artifacts/platform-study/mta-scan-study.pdf) · [Run the study](research/graph/README.md)
 
-Start with **Explore a stop** to compare a predicted gap with its station baseline. Open the line's forecasts or [compare six forecasting methods](https://stelioszach.com/demos/mta-scan/#results). The map uses eight GTFS-Realtime feeds.
+MTA-Scan estimates how far apart the first two predicted arrivals on a subway platform will be **when the feed updates 15 or 30 minutes later**. It also flags unusual gaps in the current feed, explains each score and shows official service notices separately. A change in arrival estimates can reflect an updated prediction. Actual train passages and passenger waits are unobserved.
 
-## Results you can inspect
+[![Historical map of New York, a platform forecast at Fulton Street, and the later estimate. Map © Mapbox © OpenStreetMap contributors.](artifacts/platform-study/replay.jpg)](https://stelioszach.com/demos/mta-scan/?view=history)
+
+At **Fulton St, line 4, December 12 at 8 AM** the gap in the feed was 8m 56s. The offline model estimated 7m 37s for 8:30. The later feed showed 7m 42s. Move the timeline to inspect other outcomes, including misses and missing data. The six-day replay uses archived N platforms. The [189 forecasts recorded in advance](https://stelioszach.com/demos/mta-scan/?view=recorded#results) come from a separate line and direction model.
+
+## Which forecasts held up?
+
+We compared ten methods across **214 directional platforms on lines 1, 4, 7 and L**. The 70-day archive has 42 days for training, seven for validation, seven for calibration and 14 for testing. Validation selected a compact adaptive Graph WaveNet for both horizons. All methods used the same observable pairs.
+
+| Test horizon | Paired observations | Last gap MAE | Historical median MAE | Graph WaveNet MAE | Nominal 90% band coverage |
+|---|---:|---:|---:|---:|---:|
+| 15 minutes | 805,102 | 148.35 s | 116.76 s | **97.53 s** | 87.98% |
+| 30 minutes | 803,568 | 165.08 s | 116.87 s | **112.67 s** | 89.81% |
+
+- **At 15 minutes** the selected model beat the historical median on every test date. **At 30 minutes** it won on seven dates and lost on seven. The improvement concentrated on weekends. [Daily comparison](artifacts/platform-study/simple-comparison.json)
+- Removing the fixed links changed error by less than 0.05 s when learned mixing remained. The evidence for an additional benefit from physical adjacency is weak. [Ablations](artifacts/platform-study/topology-check.json)
+- **Forecasting official notices remains unsolved.** Ranking one of four lines by platform gap risk matched 1 of 31 new-notice windows versus 6 for the historical-rate rule. Insufficient coverage excluded 69 of 100 windows. [Numeric panel, clocks and checks](artifacts/platform-study/notices/)
+- The [live scoring audit](artifacts/platform-study/scorer/) found a current-gap leak in the legacy baseline. The replacement estimates each timestamp before learning from its outcomes. A fresh two-day check found zero shifted predictions under 9,022 current-gap perturbations. The ongoing anomaly score is a ranking signal.
+
+### Verify without a live feed
+
+Use Python 3.11 or 3.12 with NumPy and New York timezone data. The second command rebuilds the selected model's forecasts, intervals and tail estimates on CPU. Choose a new directory for each run.
+
+```sh
+python -m research.graph.verify artifacts/platform-study
+python -m research.graph.reproduce artifacts/platform-study --out run-platform
+python -m research.monitor.notice_eval
+python -m unittest research.graph.test_public research.monitor.test_notice_eval
+```
+
+[Data and attribution](artifacts/platform-study/inputs/) · [Protocol](research/graph/PROTOCOL.md) · [Training, evaluation and reproducibility](research/graph/) · [Live monitoring](research/monitor/) · [Scores by date, line, direction, platform and hour](artifacts/platform-study/graph-slices.csv) · [Report source](research/paper/)
+
+## Earlier line-level results
 
 - **Gap forecasts.** At 30 minutes, a fixed equal blend of the current and prior-day gap reduced mean absolute error from 169.47 to 153.08 seconds on 269,919 paired forecasts across four past tests. At 15 minutes it improved three of four periods. The blend is being evaluated alongside production on new observations. [Study, code and data](artifacts/gap-comparison/README.md) · [Results by line, date and hour](artifacts/gap-comparison/gaps-breakdown.csv)
 - **Official service notices.** A model ranked three lines per half hour. In the historical holdout, 18 of 93 picks matched a new message, compared with 15 of 93 for the historical-rate ranking. Only 31 of 101 intervals met the coverage requirement. [Protocol, limitations and prospective scoring](docs/NOTICE_STUDY.md)
@@ -55,9 +86,9 @@ records. The dated snapshot contains 21h 15m of evaluated feature coverage and
 no public forecasts at that time. The October 9 snapshot records active gated
 forecasts; check the live pane for their current freshness and availability.
 
-## Recorded replay evidence
+## Constructed scenarios with the archived scorer
 
-The [sample CSV](evaluation/data/sample_subway_headways.csv) contains 216 representative scenario rows, 16 positive labels and three constructed incident scenarios. It is a demonstration fixture, **not an official MTA-labeled benchmark**. See the [data card](docs/DATA_CARD.md).
+The replay uses the legacy scoring path for reproducibility. Its results do not evaluate the current scorer or the platform forecasts. The [sample CSV](evaluation/data/sample_subway_headways.csv) contains 216 representative scenario rows, 16 positive labels and three constructed incident scenarios. It is a demonstration fixture, **not an official MTA-labeled benchmark**. See the [data card](docs/DATA_CARD.md).
 
 | Method | False-alarm rate | Precision@20 | Recall@20 | Detected scenarios |
 |---|---:|---:|---:|---:|
@@ -66,7 +97,7 @@ The [sample CSV](evaluation/data/sample_subway_headways.csv) contains 216 repres
 | EWMA | 0.005 | 0.50 | 0.625 | 3/3 |
 | Fixed threshold | 0.000 | 0.50 | 0.625 | 1/3 |
 
-These recorded [metrics](docs/generated/replay/metrics.json) illustrate a sensitivity/false-alarm trade-off at threshold0.6. There are no confidence intervals or large-scale quality claims. The legacy JSON field `mean_reciprocal_rank` averages reciprocal ranks of **all positive rows**; it is not standard query-level MRR and should not be compared with that metric.
+These recorded [metrics](docs/generated/replay/metrics.json) illustrate a sensitivity/false-alarm trade-off at threshold 0.6. There are no confidence intervals or large-scale quality claims. The legacy JSON field `mean_reciprocal_rank` averages reciprocal ranks of **all positive rows**; it is not standard query-level MRR and should not be compared with that metric.
 
 ## Offline checks and replay
 

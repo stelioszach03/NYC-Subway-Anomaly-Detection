@@ -1,0 +1,207 @@
+{
+  "comparison": {
+    "block_sensitivity": {
+      "counts_n_risk_prior": [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          1
+        ],
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          4,
+          0,
+          1
+        ]
+      ],
+      "draws": 20000,
+      "elapsed_block_hours": 5,
+      "nonempty_draws": 20000,
+      "p025": -0.25806451612903225,
+      "p975": -0.06976744186046512,
+      "seed": 20261213
+    },
+    "both": 1,
+    "neither": 25,
+    "precision_difference": -0.16129032258064516,
+    "prior_only": 5,
+    "risk_only": 0,
+    "worst_case_difference_over_all_slots": [
+      -0.74,
+      0.64
+    ]
+  },
+  "end_utc": "2026-12-14T00:00:00+00:00",
+  "exploratory": true,
+  "incident_labels": false,
+  "lines": [
+    "1",
+    "4",
+    "7",
+    "L"
+  ],
+  "methods": {
+    "prior": {
+      "created_after_origin": 6,
+      "creation_lead_seconds": {
+        "maximum": 1268,
+        "median": 392.0,
+        "minimum": 106,
+        "n": 6
+      },
+      "matched": 6,
+      "picks": 31,
+      "precision": 0.1935483870967742,
+      "recall": 0.5454545454545454,
+      "receipt_lead_seconds": {
+        "maximum": 1311,
+        "median": 532.5,
+        "minimum": 146,
+        "n": 6
+      },
+      "received_after_creation_seconds": {
+        "maximum": 274,
+        "median": 41.5,
+        "minimum": 7,
+        "n": 6
+      },
+      "selected_by_line": {
+        "1": 31,
+        "4": 0,
+        "7": 0,
+        "L": 0
+      }
+    },
+    "risk": {
+      "created_after_origin": 1,
+      "creation_lead_seconds": {
+        "maximum": 1113,
+        "median": 1113,
+        "minimum": 1113,
+        "n": 1
+      },
+      "matched": 1,
+      "picks": 31,
+      "precision": 0.03225806451612903,
+      "recall": 0.09090909090909091,
+      "receipt_lead_seconds": {
+        "maximum": 1126,
+        "median": 1126,
+        "minimum": 1126,
+        "n": 1
+      },
+      "received_after_creation_seconds": {
+        "maximum": 13,
+        "median": 13,
+        "minimum": 13,
+        "n": 1
+      },
+      "selected_by_line": {
+        "1": 2,
+        "4": 2,
+        "7": 2,
+        "L": 25
+      }
+    }
+  },
+  "panel_sha256": "644f25bf00c6d8130e46b0afc6a9c5e709d4f0799cd49a46e5c8b725ffdeaa86",
+  "schema": "mta-gap-risk-to-notice-v1",
+  "script_sha256": "3bc1506697bb6bb0c57b54e530451dd294e68c7f9f1896a6ad1f0cf533f086ae",
+  "split_utc": "2026-12-11T22:00:00+00:00",
+  "start_utc": "2026-12-07T01:00:00+00:00",
+  "test": {
+    "already_created": 2,
+    "creation_lead_seconds": {
+      "maximum": 1268,
+      "median": 394,
+      "minimum": -997,
+      "n": 11
+    },
+    "excluded": {
+      "receipt_gap": 69
+    },
+    "line_windows": 124,
+    "origins": 100,
+    "positive_by_line": {
+      "1": 6,
+      "4": 2,
+      "7": 2,
+      "L": 1
+    },
+    "positive_line_windows": 11,
+    "positive_origins": 10,
+    "qualified": 31,
+    "receipt_lead_seconds": {
+      "maximum": 1311,
+      "median": 582,
+      "minimum": 7,
+      "n": 11
+    },
+    "received_after_creation_seconds": {
+      "maximum": 1619,
+      "median": 38,
+      "minimum": 7,
+      "n": 11
+    },
+    "unknown_creation": 0
+  },
+  "training": {
+    "excluded": {
+      "missing_direction": 2,
+      "receipt_gap": 117
+    },
+    "origins": 234,
+    "positives": {
+      "1": 21,
+      "4": 20,
+      "7": 4,
+      "L": 8
+    },
+    "qualified": 115,
+    "rates": {
+      "1": 0.18803418803418803,
+      "4": 0.1794871794871795,
+      "7": 0.042735042735042736,
+      "L": 0.07692307692307693
+    }
+  }
+}

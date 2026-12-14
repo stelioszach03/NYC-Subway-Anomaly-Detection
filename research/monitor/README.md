@@ -1,0 +1,25 @@
+# From archived feed gaps to live forecasts
+
+The [benchmark](../graph/) fits a model offline. The deployed service uses NumPy to run the selected weights without downloading anything or training on a web request. The [public demo](https://stelioszach.com/demos/mta-scan/) reads a bounded JSON snapshot. Under **Explore a stop**, select a supported platform on line 1, 4, 7 or L to see a 30-minute estimate. Expand **Live forecast results** for the running comparison on later feed estimates. Service alerts and the historical map have their own clocks.
+
+## What runs at each boundary
+
+1. A worker closes a five-minute window using responses that finished on time. A missing or stale source withholds the snapshot. The forecaster reads current and previously available data from a read-only SQLite binding. The input never includes target-time availability.
+2. [serve.py](serve.py) checks both model digests and the node order. It stores forecasts at 15 and 30 minutes in one transaction. A primary key and a high-water mark prevent duplicate issuance. Origins ten minutes old or older are rejected. The display shows the target clock since some time has elapsed since the origin.
+3. A later exact platform reading settles each pair. After a one-hour grace period an absent outcome counts as missing. Only matched observations contribute to MAE and interval coverage. Detailed settled rows age out after 48 hours. The 64 MiB database retains cumulative counts by model and horizon. A new model needs a distinct version and pinned digests.
+4. A separate publisher atomically replaces [the public summary](https://stelioszach.com/demos/mta-scan/data/station-forecast.json). The browser checks expiry, line, directional platform and target. The adapter serves historical files separately. Raw source databases and checkpoints are never under the static root.
+
+[Unit](../../infra/mta-platform-forecast.service) · [Five-minute timer](../../infra/mta-platform-forecast.timer) · [Publisher](../../infra/mta-platform-publish.service) · [Read-only nginx location](../../infra/mta-platform.nginx.conf) · [Deployment adapter](https://github.com/stelioszach03/stelioszach-portfolio/tree/main/demo-services/mta-scan)
+
+## Measures and limitations
+
+- [Upper-tail results](../../artifacts/platform-study/risk.json) use training-only 90th percentiles by platform, local hour and weekday/weekend group. Groups with fewer than 64 readings use a pooled platform threshold. All thresholds are at least 60 seconds. Calibration uses 399,840 paired examples. [risk.py](risk.py) pools adjacent ratio bins to give monotone estimates. The selected model estimates 12.11% overall against 10.38% observed. The estimates measure a later feed gap exceeding a reference. They cannot diagnose a disruption.
+- For high readings, estimate the first return at or below the same initial threshold. The capped Kaplan–Meier median uses severity ratio boundaries of 1.15, 1.5 and 2.0. Sparse groups fall back from platform to severity (under 40 cases) to all training observations (under 100). Missing follow-up censors the time. MAE was 5.148 minutes versus 5.186 for the simple five-minute rule. Do not interpret this difference as a meaningful improvement in incident recovery prediction.
+- [Notice evaluation](../../artifacts/platform-study/notices/) preserves both receipt and published creation times, without inferring physical onset. Official messages identify lines. The evidence does not establish affected platforms. Rank comparison is exploratory and coverage is incomplete.
+- [Live scorer](../../artifacts/platform-study/scorer/) uses earlier gaps to form a current expectation and reports an exact weighted decomposition of its anomaly score. This has a different target and cadence from the future platform forecasts.
+
+## Archived replay
+
+The downloadable [six-day map](https://stelioszach.com/demos/mta-scan/?view=history) shows N platforms at half-hour intervals in New York time. The map marker compares the snapshot with the preceding hour's median and scales absolute deviation by four times the larger of 60 seconds and 1.4826 times the median absolute deviation. At least six preceding readings are required. The forecast uses the full directional grid. The replay colors are independent of the online anomaly scorer. A notice uses the earliest qualified receipt in the next half hour, with seven covered five-minute bins required. A missing outcome is left empty.
+
+[export_graph.py](export_graph.py) and [build_graph.py](build_graph.py) derive the public inputs from a private feed archive. [notice_export.py](notice_export.py) reads the [Mercury timing extension](mercury.py) from the independently maintained alert archive. [issued.py](issued.py) filters the separate line forecast ledger to pairs issued before their targets. [replay_export.py](replay_export.py) joins these exports and the benchmark arrays to the public stop lookup. Rebuilding the exact map from primary sources requires those private archives. The published grid and numeric line panel suffice for the public forecast and notice checks.

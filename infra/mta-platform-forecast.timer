@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh platform predictions after closed five-minute windows
+
+[Timer]
+OnCalendar=*-*-* *:01/5:20 UTC
+AccuracySec=3s
+Persistent=true
+
+[Install]
+WantedBy=timers.target
