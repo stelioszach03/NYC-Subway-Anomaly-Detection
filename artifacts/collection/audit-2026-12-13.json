@@ -1,0 +1,74 @@
+{
+  "started_utc": "2026-12-14T00:20:34+00:00",
+  "checked_utc": "2026-12-14T00:26:14+00:00",
+  "block_bytes": 1048576,
+  "nice": 19,
+  "retained": {
+    "count": 74,
+    "first_day": "2026-09-30",
+    "last_day": "2026-12-12"
+  },
+  "initial": {
+    "count": 74,
+    "first_day": "2026-09-30",
+    "last_day": "2026-12-12"
+  },
+  "days_evicted_during_check": {
+    "count": 0,
+    "first_day": null,
+    "last_day": null
+  },
+  "days_added_during_check": {
+    "count": 0,
+    "first_day": null,
+    "last_day": null
+  },
+  "evaluated": {
+    "count": 74,
+    "first_day": "2026-09-30",
+    "last_day": "2026-12-12"
+  },
+  "exceptions": {},
+  "checks_matched": {
+    "sha256": 74,
+    "bytes": 74,
+    "rows": 74,
+    "day": 74,
+    "stable": 74
+  },
+  "all_passed": {
+    "count": 74,
+    "first_day": "2026-09-30",
+    "last_day": "2026-12-12"
+  },
+  "failed_or_missing": [],
+  "ledger": {
+    "count": 80,
+    "first_day": "2026-09-24",
+    "last_day": "2026-12-12"
+  },
+  "ledger_states": {
+    "ingested": 80
+  },
+  "retained_with_ingested_matching_hash": {
+    "count": 74,
+    "first_day": "2026-09-30",
+    "last_day": "2026-12-12"
+  },
+  "retained_without_verified_ledger_match": [],
+  "ledger_only": {
+    "count": 6,
+    "first_day": "2026-09-24",
+    "last_day": "2026-09-29"
+  },
+  "verified_rows": 1340240917,
+  "verified_bytes": 10644137358,
+  "verified_polls": 852199,
+  "poll_statuses": {
+    "ok": 852113,
+    "decode_error": 14,
+    "network_error": 64,
+    "http_error": 8
+  },
+  "verified_days_and_file_hashes_sha256": "b40cad839f1c7e78819c3fe7df92c01f1d7549570d18644e115c267da73cdeb7"
+}

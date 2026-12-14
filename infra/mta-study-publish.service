@@ -1,0 +1,21 @@
+[Unit]
+Description=Publish only the public aggregate of the MTA study
+
+[Service]
+Type=oneshot
+User=www-data
+RuntimeDirectory=mta-public-study
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+BindReadOnlyPaths=/run/private/mta-study-report:/run/study-input
+ExecStart=/usr/bin/install -m 0644 /run/study-input/summary.json /run/mta-public-study/.next
+ExecStart=/usr/bin/mv -Tf /run/mta-public-study/.next /run/mta-public-study/summary.json
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+MemoryMax=32M
+TimeoutStartSec=10

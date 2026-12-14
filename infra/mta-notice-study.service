@@ -1,0 +1,33 @@
+[Unit]
+Description=Score future MTA notice rankings and paired gap forecasts
+After=mta-notices.service
+OnSuccess=mta-study-publish.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+User=mta-history
+StateDirectory=mta-evidence
+StateDirectoryMode=0700
+RuntimeDirectory=mta-study-report
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+BindReadOnlyPaths=/var/lib/private/mta-temporal:/run/mta-features
+BindReadOnlyPaths=/var/lib/private/mta-notices/study:/run/mta-observed
+WorkingDirectory=/srv/mta-history
+ExecStart=/srv/mta-history/.venv/bin/python -B -m worker.notice_study --state /var/lib/mta-evidence --ledger /run/mta-observed/receipts.json --source /run/mta-features --public /run/mta-study-report/summary.json
+UMask=0077
+Nice=15
+CPUQuota=40%
+MemoryMax=256M
+TimeoutStartSec=120
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX

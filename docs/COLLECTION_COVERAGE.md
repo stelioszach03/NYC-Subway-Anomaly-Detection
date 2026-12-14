@@ -10,7 +10,11 @@ artifacts are preserved; older references to receipt time should be read with
 that limitation. The corrected collector and [availability-aware temporal
 protocol](TEMPORAL_EVALUATION.md) distinguish response availability explicitly.
 
-## Current audit — 7 November 2026
+## 13 December 2026, New York time
+
+At 19:26 EST the [retained-file audit](../artifacts/collection/audit-2026-12-13.json) matched all 74 daily Parquet files, covering September 30 through December 12 UTC. The files total 10,644,137,358 bytes and 1,340,240,917 mixed observation rows. The ingestion ledger covered 80 dates beginning September 24. Six older exports had already rotated out, so their contents could not be checked again. The December 13 UTC export was still being prepared. See the [gap comparison](../artifacts/gap-comparison/README.md) and [notice study](NOTICE_STUDY.md) for distinct evaluation targets.
+
+## 7 November 2026
 
 The [November 7 audit](../artifacts/collection/audit-2026-11-07.json) records **44 completed UTC-day exports**, from September 24 through November 6. All **44/44** Parquet files passed SHA-256 and metadata row-count checks against their immutable manifests. Together they contain 806,630,656 normalized snapshot rows in 6,403,335,601 bytes. Repeated predictions across snapshots are expected: these are not distinct train passages, people or incident labels.
 
